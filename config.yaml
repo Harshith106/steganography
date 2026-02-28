@@ -1,0 +1,72 @@
+# ─── Data ────────────────────────────────────────────────────────────────────
+data:
+  bossbase_dir: data/bossbase
+  custom_dir: data/custom
+  image_size: 256
+  train_split: 0.85
+  val_split: 0.10
+  test_split: 0.05
+  num_workers: 4
+
+# ─── Training ────────────────────────────────────────────────────────────────
+training:
+  epochs: 200
+  batch_size: 8
+  seed: 42
+  device: cuda          # cuda | cpu
+  mixed_precision: true
+  gradient_clip: 1.0
+  log_interval: 50      # steps
+  save_interval: 10     # epochs
+  checkpoint_dir: checkpoints
+  results_dir: results
+
+# ─── Optimiser ───────────────────────────────────────────────────────────────
+optimizer:
+  type: Adam
+  lr: 1.0e-4
+  betas: [0.9, 0.999]
+  weight_decay: 1.0e-5
+
+scheduler:
+  type: CosineAnnealingLR
+  T_max: 200
+  eta_min: 1.0e-6
+
+# ─── Architecture ────────────────────────────────────────────────────────────
+model:
+  in_channels: 3
+  secret_channels: 3
+  base_channels: 64
+  num_dense_blocks: 4
+  growth_rate: 32
+  attention_reduction: 16   # edge attention channel reduction ratio
+
+# ─── Loss weights ────────────────────────────────────────────────────────────
+loss:
+  lambda_hiding: 1.0        # cover image reconstruction loss
+  lambda_secret: 1.0        # secret image reconstruction loss
+  lambda_edge: 0.5          # edge-aware perceptual loss
+  lambda_adv: 0.1           # adversarial loss weight
+  lambda_lpips: 0.05        # perceptual (LPIPS) loss weight
+  ssim_window_size: 11
+
+# ─── Attacks (robustness training) ───────────────────────────────────────────
+attacks:
+  enabled: true
+  jpeg_quality_range: [50, 95]
+  gaussian_sigma_range: [0.0, 2.0]
+  salt_pepper_amount_range: [0.0, 0.05]
+  gaussian_noise_std_range: [0.0, 0.02]
+  rotation_degrees: 5
+  crop_scale_range: [0.9, 1.0]
+  attack_prob: 0.5          # probability of applying an attack per sample
+
+# ─── Evaluation ──────────────────────────────────────────────────────────────
+evaluation:
+  psnr_max_val: 1.0
+  ssim_window_size: 11
+  bit_depth: 8
+  output_dir: results
+  figures_dir: figures
+  figure_dpi: 300
